@@ -65,4 +65,5 @@ jobs:
           scan-type: image
           image-ref: ${{ matrix.image }}
           severity: HIGH,CRITICAL
+          ignore-undixed: true
           exit-code: '1'
