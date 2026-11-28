@@ -62,7 +62,7 @@ Requirements: Terraform, Ansible, the AWS CLI configured with an IAM user, and a
 - **Monitoring is not public.** Prometheus listens on `127.0.0.1` only. Grafana is reached through Nginx, with its own login.
 - **Self-signed certificate.** Let's Encrypt does not issue certificates for a bare IP address. With a domain name and a fixed IP, I would switch to Let's Encrypt.
 - **No WAF.** AWS WAF attaches to a load balancer, CloudFront or API Gateway, not to a single EC2 instance, and it is not free. Brute force on SSH is limited by the source IP restriction. Nginx rate limiting and fail2ban are the next things I would add.
-- **Known limits.** Images use `latest` tags, which should be pinned. The Terraform state contains the private key in clear text, so a remote encrypted backend would be needed for anything beyond this lab. The `deploy` user is in the `docker` group, which gives root-equivalent rights; this is a trade-off I accepted here.
+- **Known limits.** The Terraform state contains the private key in clear text, so a remote encrypted backend would be needed for anything beyond this lab. The `deploy` user is in the `docker` group, which gives root-equivalent rights; this is a trade-off I accepted here.
 
 ## Roadmap
 

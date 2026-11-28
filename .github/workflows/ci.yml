@@ -47,3 +47,22 @@ jobs:
           scanners: secret
           severity: HIGH,CRITICAL
           exit-code: '1'
+
+  image-scan:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        image:
+          - nginx:1.29.8
+          - prom/prometheus:v3.16.0
+          - grafana/grafana:13.3.0
+          - prom/node-exporter:v1.12.1
+    steps:
+      - name: Trivy image scan
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: image
+          image-ref: ${{ matrix.image }}
+          severity: HIGH,CRITICAL
+          exit-code: '1'
