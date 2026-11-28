@@ -15,3 +15,20 @@ CVE-2026-86143 exp:2026-12-15
 # no update available on my side.
 # Temporary exception: remove as soon as a rebuilt image is published.
 CVE-2026-78661 exp:2026-12-15
+
+# golang.org/x/net and stdlib (Go runtime) in grafana/grafana:13.3.0, vendored
+# inside the bundled mysql/tempo datasource plugin binaries.
+# Fixed upstream, but Grafana has not yet rebuilt these bundled plugins with the
+# patched dependency. Already on the latest stable Grafana version:
+# no update available on my side.
+# Temporary exception: remove as soon as a rebuilt image is published.
+CVE-2026-78669 exp:2026-12-15
+CVE-2026-111943 exp:2026-12-15
+CVE-2026-78667 exp:2026-12-15
+CVE-2026-97031 exp:2026-12-15
+
+# github.com/grafana/tempo vendored inside the bundled tempo datasource plugin binary.
+# Fixed upstream in Tempo 2.8.4/2.9.2/2.10.2+, but not yet in this plugin build.
+# Temporary exception: remove as soon as a rebuilt image is published.
+CVE-2026-21728 exp:2026-12-15
+CVE-2026-28377 exp:2026-12-15
