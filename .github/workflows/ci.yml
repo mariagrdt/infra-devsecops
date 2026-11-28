@@ -56,8 +56,8 @@ jobs:
         image:
           - nginx:1.30.8-alpine
           - prom/prometheus:v3.16.0
-          - grafana/grafana:13.3.0
-          - prom/node-exporter:v1.12.1
+          - grafana/grafana:13.3.2
+          - prom/node-exporter:v1.13.1
     steps:
       - name: Trivy image scan
         uses: aquasecurity/trivy-action@v0.36.0
