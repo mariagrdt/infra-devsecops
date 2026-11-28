@@ -59,6 +59,7 @@ jobs:
           - grafana/grafana:13.3.2
           - prom/node-exporter:v1.13.1
     steps:
+      - uses: actions/checkout@v4         
       - name: Trivy image scan
         uses: aquasecurity/trivy-action@v0.36.0
         with:
@@ -67,3 +68,4 @@ jobs:
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: '1'
+          trivyignores: '.trivyignore'    
