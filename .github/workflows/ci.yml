@@ -54,7 +54,7 @@ jobs:
       fail-fast: false
       matrix:
         image:
-          - nginx:1.29.8-alpine
+          - nginx:1.30.8-alpine
           - prom/prometheus:v3.16.0
           - grafana/grafana:13.3.0
           - prom/node-exporter:v1.12.1
