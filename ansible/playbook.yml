@@ -104,6 +104,11 @@
       src: ../docker/.env
       dest: /home/deploy/.env
       mode: "0600"
+  
+  - name: Copy nginx image build folder to server
+    copy:
+      src: ../docker/nginx/
+      dest: /home/deploy/nginx/
 
   - name: Start Nginx with Docker Compose
-    command: docker compose -f /home/deploy/docker-compose.yml up -d
+    command: docker compose -f /home/deploy/docker-compose.yml up -d --build
