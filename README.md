@@ -92,3 +92,17 @@ exception with an expiry date is added to `.trivyignore`, with the reason writte
 - [x] Step 4b: external probe of my production VPS (blackbox-exporter), Grafana dashboard provisioned as code
 - [ ] Step 5: simulated incident and post-mortem
 - [ ] Step 6: architecture diagram and final write-up
+- [ ] Step 7: leak prevention
+  - [ ] Keep private domains in a local file outside any repository (`~/.config/git/private-patterns`)
+  - [ ] Global git pre-commit hook that blocks any commit adding one of these domains
+  - [ ] Test: a commit containing a private domain must be refused
+- [ ] Step 8: export the Grafana dashboard automatically
+  - [ ] Python script that fetches the dashboard from the Grafana API and replaces the JSON file in the repository
+  - [ ] Remove the database `id` so the file stays identical from one lab to the next
+  - [ ] Refuse to export if a private domain appears in the file
+  - [ ] Later: use a Grafana service account token instead of the admin password
+- [ ] Step 9: alerting with Alertmanager
+  - [ ] Alert when the VPS does not answer (`probe_success == 0` for more than 2 minutes)
+  - [ ] Alert when the TLS certificate expires in less than 14 days (renewal by certbot failed)
+  - [ ] Send the alerts to a channel I actually read (Discord, Telegram or e-mail)
+  - [ ] Test both alerts on purpose: a wrong port for the first one, a low threshold for the second one
