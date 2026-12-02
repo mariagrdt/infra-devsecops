@@ -1,7 +1,9 @@
 services:
   
   nginx:
-    image: nginx:1.30.8-alpine
+    build: ./nginx
+    image: lab-nginx
+    
     ports:
       - "80:80"
       - "443:443"

@@ -54,7 +54,6 @@ jobs:
       fail-fast: false
       matrix:
         image:
-          - nginx:1.30.8-alpine
           - prom/prometheus:v3.16.0
           - grafana/grafana:13.3.2
           - prom/node-exporter:v1.13.1
@@ -69,4 +68,20 @@ jobs:
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: '1'
-          trivyignores: '.trivyignore'    
+          trivyignores: '.trivyignore'
+  
+  nginx-image-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build my nginx image
+        run: docker build -t lab-nginx:ci docker/nginx 
+      - name: Trivy scan of my nginx image
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: image
+          image-ref: lab-nginx:ci
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+          trivyignores: '.trivyignore'
