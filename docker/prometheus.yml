@@ -5,3 +5,23 @@ scrape_configs:
   - job_name: node
     static_configs:
       - targets: ["node-exporter:9100"]
+
+ # External probe of my VPS, done by blackbox-exporter.
+ # Prometheus does not probe the VPS itself: it asks blackbox to do it.
+  - job_name: vps-signal
+    metrics_path: /probe
+    params:
+      module: [tls_connect]
+    file_sd_configs:
+       - files: ["/etc/prometheus/blackbox-targets.yml"]
+  # Relabeling = copy/paste between labels, before scraping.
+  # Example with target "signal.example.com:443":
+  #   before: __address__ = signal.example.com:443
+  #   after:  calls http://blackbox-exporter:9115/probe?module=tls_connect&target=signal.example.com:443
+    relabel_configs:
+       - source_labels: [__address__]
+         target_label: __param_target
+       - source_labels: [__param_target]
+         target_label: instance
+       - target_label: __address__
+         replacement: blackbox-exporter:9115
