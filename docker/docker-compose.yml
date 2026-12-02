@@ -26,6 +26,8 @@ services:
 
   grafana:
     image: grafana/grafana:13.3.2
+    volumes:
+      - /home/deploy/grafana/provisioning:/etc/grafana/provisioning:ro
     environment:
       - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD}
       - GF_SERVER_ROOT_URL=%(protocol)s://%(domain)s/grafana/
