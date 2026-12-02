@@ -58,6 +58,7 @@ jobs:
           - prom/prometheus:v3.16.0
           - grafana/grafana:13.3.2
           - prom/node-exporter:v1.13.1
+          - prom/blackbox-exporter:v0.29.1
     steps:
       - uses: actions/checkout@v4         
       - name: Trivy image scan
