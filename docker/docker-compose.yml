@@ -1,7 +1,9 @@
 services:
   
   nginx:
-    image: nginx:1.30.8-alpine
+    build: ./nginx
+    image: lab-nginx
+    
     ports:
       - "80:80"
       - "443:443"
@@ -41,3 +43,9 @@ services:
       - '--path.sysfs=/host/sys'
       - '--path.rootfs=/rootfs'
     restart: unless-stopped
+  
+
+  blackbox-exporter:
+    image: prom/blackbox-exporter:v0.29.1
+    volumes:
+      - /home/deploy/blackbox.yml:/etc/blackbox_exporter/config.yml:ro

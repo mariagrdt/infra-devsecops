@@ -1,34 +1,53 @@
-# libxml2 2.13.9-r3 in nginx:1.30.8-alpine.
-# Fixed upstream in Alpine (2.13.9-r5), but not yet in the official nginx image.
-# Already on the latest stable nginx version: no update available on my side.
-# Temporary exception: remove as soon as a rebuilt image is published.
-CVE-2026-11979 exp:2026-12-15
-CVE-2026-86138 exp:2026-12-15
-CVE-2026-86139 exp:2026-12-15
-CVE-2026-86140 exp:2026-12-15
-CVE-2026-86142 exp:2026-12-15
-CVE-2026-86143 exp:2026-12-15
-
-# golang.org/x/net v0.61.0 in prom/prometheus:v3.16.0 (bin/prometheus, bin/promtool).
-# Fixed upstream in golang.org/x/net 0.62.0, but Prometheus has not yet bumped
-# this dependency in its own build. Already on the latest stable Prometheus version:
-# no update available on my side.
-# Temporary exception: remove as soon as a rebuilt image is published.
+# --- golang.org/x/net in prom/prometheus:v3.16.0 (bin/prometheus, bin/promtool) ---
+# What:   vulnerable Go network library (v0.61.0) compiled inside the Prometheus binaries.
+# Here:   Prometheus is only reachable locally (127.0.0.1:9090), not exposed to the internet.
+# Fix:    x/net 0.62.0 exists, but Prometheus has not rebuilt with it yet.
+#         Cannot be fixed on my side (compiled in the binary). Already on the latest stable version.
+# Remove: when a Prometheus release includes x/net >= 0.62.0.
 CVE-2026-78661 exp:2026-12-15
 
-# golang.org/x/net and stdlib (Go runtime) in grafana/grafana:13.3.0, vendored
-# inside the bundled mysql/tempo datasource plugin binaries.
-# Fixed upstream, but Grafana has not yet rebuilt these bundled plugins with the
-# patched dependency. Already on the latest stable Grafana version:
-# no update available on my side.
-# Temporary exception: remove as soon as a rebuilt image is published.
+# --- golang.org/x/net and Go stdlib in grafana/grafana:13.3.2 (mysql/tempo plugins) ---
+# What:   vulnerable Go libraries compiled inside the bundled mysql and tempo datasource plugins.
+# Here:   I do not use the mysql or tempo datasources (only Prometheus). Grafana is behind Nginx.
+# Fix:    fixed upstream, but Grafana has not rebuilt these plugins yet.
+#         Cannot be fixed on my side (compiled in the binaries). Already on the latest stable version.
+# Remove: when a Grafana release ships rebuilt plugins.
 CVE-2026-78669 exp:2026-12-15
 CVE-2026-111943 exp:2026-12-15
 CVE-2026-78667 exp:2026-12-15
 CVE-2026-97031 exp:2026-12-15
 
-# github.com/grafana/tempo vendored inside the bundled tempo datasource plugin binary.
-# Fixed upstream in Tempo 2.8.4/2.9.2/2.10.2+, but not yet in this plugin build.
-# Temporary exception: remove as soon as a rebuilt image is published.
+# --- github.com/grafana/tempo in grafana/grafana:13.3.2 (tempo plugin) ---
+# What:   vulnerable Tempo library compiled inside the bundled tempo datasource plugin.
+# Here:   I do not use the tempo datasource (only Prometheus).
+# Fix:    Tempo 2.8.4 / 2.9.2 / 2.10.2+ exist, but not yet in this plugin build.
+#         Cannot be fixed on my side (compiled in the binary). Already on the latest stable version.
+# Remove: when a Grafana release ships the rebuilt plugin.
 CVE-2026-21728 exp:2026-12-15
 CVE-2026-28377 exp:2026-12-15
+
+# --- busybox (Alpine base layer of grafana/grafana:13.3.2) ---
+# What:   information disclosure in busybox's built-in mini web server (httpd).
+# Here:   not exploitable, busybox httpd is never started (Grafana and Nginx serve the web).
+# Fix:    busybox 1.37.0-r32 exists in Alpine, but the official Grafana image is not rebuilt yet.
+#         My own nginx image already ships the fixed version.
+# Remove: when a rebuilt Grafana image is published.
+CVE-2026-140044 exp:2026-12-16
+
+# --- openssl (Alpine base layer of grafana/grafana:13.3.2) ---
+# What:   two denial-of-service bugs in QUIC (HTTP/3): memory overload and memory leak.
+# Here:   not exploitable, none of my services enable QUIC / HTTP/3.
+# Fix:    openssl 3.5.10-r0 exists in Alpine, but the official Grafana image is not rebuilt yet.
+#         My own nginx image already ships the fixed version.
+# Remove: when a rebuilt Grafana image is published.
+CVE-2026-107494 exp:2026-12-16
+CVE-2026-124709 exp:2026-12-16
+
+# --- openfga (Go library compiled inside the grafana binary) ---
+# What:   permission bypass in some cases (timeouts, cached queries).
+# Here:   low risk, single admin account, Grafana only reachable behind Nginx, temporary lab.
+# Fix:    openfga 1.23.0 exists, but Grafana has not rebuilt its binary with it.
+#         Cannot be fixed on my side (compiled in the binary, not an Alpine package).
+#         Already on the latest stable Grafana version.
+# Remove: upgrade Grafana as soon as a release includes openfga >= 1.23.0.
+CVE-2026-137181 exp:2026-12-16
