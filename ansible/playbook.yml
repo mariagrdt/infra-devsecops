@@ -11,6 +11,7 @@
     user:
       name: deploy
       groups: sudo
+      append: yes
   
   - name: Update apt cache
     apt:
@@ -99,6 +100,12 @@
       dest: /home/deploy/blackbox.yml
     notify: Restart blackbox
   
+  - name: Copy grafana folder
+    copy:
+      src: ../docker/grafana/
+      dest: /home/deploy/grafana/
+    notify: Restart grafana
+  
 
  # --- 5. Nginx deployment ---
   # Copy the config files, then start the containers
@@ -128,3 +135,6 @@
 
   - name: Restart blackbox
     command: docker compose -f /home/deploy/docker-compose.yml restart blackbox-exporter
+  
+  - name: Restart grafana
+    command: docker compose -f /home/deploy/docker-compose.yml restart grafana

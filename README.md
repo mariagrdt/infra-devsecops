@@ -25,6 +25,9 @@ docker/      containers: nginx (own image), prometheus, grafana, node-exporter, 
 | `docker/prometheus.yml` | Scrape configuration: collects metrics from node-exporter every 15 seconds |
 | `docker/blackbox.yml` | Blackbox test `tls_connect`: opens a TLS handshake on the target |
 | `docker/blackbox-targets-example.yml` | Example list of probed domains. The real list (`blackbox-targets.yml`) is not committed |
+| `docker/grafana/provisioning/datasources/prometheus.yml` | Grafana datasource as code: Prometheus, with a fixed uid |
+| `docker/grafana/provisioning/dashboards/dashboards.yml` | Tells Grafana to load every dashboard JSON from the `json/` folder at startup |
+| `docker/grafana/provisioning/dashboards/json/vps-external-probe.json` | Dashboard: VPS status (up/down) and TLS certificate days left |
 
 Local files that are not committed: `terraform/terraform.tfvars` (holds `my_ip`), `docker/.env` (holds the Grafana admin password), `docker/blackbox-targets.yml` (holds the private domains to probe), `ansible/inventory.ini`, and the generated `.pem` and state files.
 
@@ -66,6 +69,9 @@ Requirements: Terraform, Ansible, the AWS CLI configured with an IAM user, and a
 - **Self-signed certificate.** Let's Encrypt does not issue certificates for a bare IP address. With a domain name and a fixed IP, I would switch to Let's Encrypt.
 - **No WAF.** AWS WAF attaches to a load balancer, CloudFront or API Gateway, not to a single EC2 instance, and it is not free. Brute force on SSH is limited by the source IP restriction. Nginx rate limiting and fail2ban are the next things I would add.
 - **External probe of my production VPS.** Blackbox-exporter, driven by Prometheus, opens a TLS handshake on my VPS every 15 seconds: it checks the service answers as a user would see it, and reports the certificate expiry date. node-exporter tells me if the machine is healthy; the probe tells me if the service works from outside.
+- **Monitoring as code.** The Grafana datasource and dashboards are provisioned from files in this repository. After `terraform destroy` and a new `apply`, they come back without any manual step. Only the metrics history is lost, which is an accepted trade-off for a disposable lab (a persistent EBS volume would keep it, at a cost).
+- **Restart only what changed.** Ansible handlers restart Prometheus, blackbox-exporter or Grafana only when their configuration file actually changed.
+- **What the probe covers.** A successful TLS handshake proves that DNS, the VPS, port 443, the Nginx SNI routing and the certificate are fine. It does not prove that traffic reaches the Signal servers behind the relay. The Telegram camouflage domain is not probed: it resolves to the real website it imitates, not to my VPS.
 
 ### Image scanning
 
@@ -83,6 +89,20 @@ exception with an expiry date is added to `.trivyignore`, with the reason writte
 - [x] Step 2: Ansible configuration, Docker, UFW, HTTPS with HTTP redirect
 - [x] Step 3: Prometheus, Grafana and node-exporter deployed behind Nginx
 - [x] Step 4: CI/CD with GitHub Actions, Trivy scan, own Nginx image built and scanned in CI
-- [x] Step 4b: external probe of my production VPS (blackbox-exporter)
+- [x] Step 4b: external probe of my production VPS (blackbox-exporter), Grafana dashboard provisioned as code
 - [ ] Step 5: simulated incident and post-mortem
 - [ ] Step 6: architecture diagram and final write-up
+- [ ] Step 7: leak prevention
+  - [ ] Keep private domains in a local file outside any repository (`~/.config/git/private-patterns`)
+  - [ ] Global git pre-commit hook that blocks any commit adding one of these domains
+  - [ ] Test: a commit containing a private domain must be refused
+- [ ] Step 8: export the Grafana dashboard automatically
+  - [ ] Python script that fetches the dashboard from the Grafana API and replaces the JSON file in the repository
+  - [ ] Remove the database `id` so the file stays identical from one lab to the next
+  - [ ] Refuse to export if a private domain appears in the file
+  - [ ] Later: use a Grafana service account token instead of the admin password
+- [ ] Step 9: alerting with Alertmanager
+  - [ ] Alert when the VPS does not answer (`probe_success == 0` for more than 2 minutes)
+  - [ ] Alert when the TLS certificate expires in less than 14 days (renewal by certbot failed)
+  - [ ] Send the alerts to a channel I actually read (Discord, Telegram or e-mail)
+  - [ ] Test both alerts on purpose: a wrong port for the first one, a low threshold for the second one
