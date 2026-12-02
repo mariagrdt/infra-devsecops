@@ -1,0 +1,3 @@
+- targets:
+  - "signal.example.com:443"
+  - "telegram.example.com:443"

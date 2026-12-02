@@ -41,3 +41,9 @@ services:
       - '--path.sysfs=/host/sys'
       - '--path.rootfs=/rootfs'
     restart: unless-stopped
+  
+
+  blackbox-exporter:
+    image: prom/blackbox-exporter:v0.29.1
+    volumes:
+      - /home/deploy/blackbox.yml:/etc/blackbox_exporter/config.yml:ro
