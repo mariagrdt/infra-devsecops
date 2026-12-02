@@ -1,0 +1,3 @@
+- targets:
+  - "service.example.com:443"
+  - "service2.example.com:443"

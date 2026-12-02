@@ -7,3 +7,4 @@ terraform.tfvars
 inventory.ini
 .env
 .DS_Store
+docker/blackbox-targets.yml
