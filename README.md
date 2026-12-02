@@ -7,7 +7,7 @@ Small project to practice DevSecOps on AWS. Terraform creates the network and th
 ```
 terraform/   network, server, SSH key
 ansible/     server configuration and deployment
-docker/      containers: nginx, prometheus, grafana, node-exporter
+docker/      containers: nginx (own image), prometheus, grafana, node-exporter, blackbox-exporter
 ```
 
 | File | What it does |
@@ -20,10 +20,13 @@ docker/      containers: nginx, prometheus, grafana, node-exporter
 | `terraform/variables.tf` | `region`, `instance_type`, `project_name`, `my_ip` |
 | `ansible/playbook.yml` | Creates the `deploy` user, installs Docker, sets up UFW, generates the TLS certificate, starts the containers |
 | `docker/docker-compose.yml` | Service definitions and volume mounts |
+| `docker/nginx/Dockerfile` | Own Nginx image: official image, unused modules removed, latest Alpine patches (`apk upgrade --ignore nginx`) |
 | `docker/nginx.conf` | Redirects port 80 to 443, serves HTTPS, proxies `/grafana/` to Grafana |
 | `docker/prometheus.yml` | Scrape configuration: collects metrics from node-exporter every 15 seconds |
+| `docker/blackbox.yml` | Blackbox test `tls_connect`: opens a TLS handshake on the target |
+| `docker/blackbox-targets-example.yml` | Example list of probed domains. The real list (`blackbox-targets.yml`) is not committed |
 
-Local files that are not committed: `terraform/terraform.tfvars` (holds `my_ip`), `docker/.env` (holds the Grafana admin password), `ansible/inventory.ini`, and the generated `.pem` and state files.
+Local files that are not committed: `terraform/terraform.tfvars` (holds `my_ip`), `docker/.env` (holds the Grafana admin password), `docker/blackbox-targets.yml` (holds the private domains to probe), `ansible/inventory.ini`, and the generated `.pem` and state files.
 
 ## Usage
 
@@ -62,6 +65,7 @@ Requirements: Terraform, Ansible, the AWS CLI configured with an IAM user, and a
 - **Monitoring is not public.** Prometheus listens on `127.0.0.1` only. Grafana is reached through Nginx, with its own login.
 - **Self-signed certificate.** Let's Encrypt does not issue certificates for a bare IP address. With a domain name and a fixed IP, I would switch to Let's Encrypt.
 - **No WAF.** AWS WAF attaches to a load balancer, CloudFront or API Gateway, not to a single EC2 instance, and it is not free. Brute force on SSH is limited by the source IP restriction. Nginx rate limiting and fail2ban are the next things I would add.
+- **External probe of my production VPS.** Blackbox-exporter, driven by Prometheus, opens a TLS handshake on my VPS every 15 seconds: it checks the service answers as a user would see it, and reports the certificate expiry date. node-exporter tells me if the machine is healthy; the probe tells me if the service works from outside.
 
 ### Image scanning
 
@@ -78,6 +82,7 @@ exception with an expiry date is added to `.trivyignore`, with the reason writte
 - [x] Step 1b: VPC, security group, SSH key, verified over SSH
 - [x] Step 2: Ansible configuration, Docker, UFW, HTTPS with HTTP redirect
 - [x] Step 3: Prometheus, Grafana and node-exporter deployed behind Nginx
-- [ ] Step 4: CI/CD with GitHub Actions, Trivy scan
+- [x] Step 4: CI/CD with GitHub Actions, Trivy scan, own Nginx image built and scanned in CI
+- [x] Step 4b: external probe of my production VPS (blackbox-exporter)
 - [ ] Step 5: simulated incident and post-mortem
 - [ ] Step 6: architecture diagram and final write-up
