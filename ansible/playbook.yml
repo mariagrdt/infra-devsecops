@@ -85,6 +85,11 @@
     copy:
       src: ../docker/prometheus.yml
       dest: /home/deploy/prometheus.yml
+  
+  - name: Copy blackbox.yml to server
+    copy:
+      src: ../docker/blackbox.yml
+      dest: /home/deploy/blackbox.yml
 
  # --- 5. Nginx deployment ---
   # Copy the config files, then start the containers
