@@ -32,8 +32,10 @@ data "aws_ami" "ubuntu" {
   }
 }
 
-# Crée une instance EC2
+# Crée var.instance_count instances EC2 identiques
 resource "aws_instance" "server" {
+  count = var.instance_count
+
   ami                    = data.aws_ami.ubuntu.id
   instance_type          = var.instance_type
   subnet_id              = aws_subnet.public.id
@@ -41,7 +43,7 @@ resource "aws_instance" "server" {
   key_name               = aws_key_pair.server.key_name
 
   tags = {
-    Name = "${var.project_name}-server"
+    Name = "${var.project_name}-server-${count.index + 1}"
   }
 
   # Require a token before answering metadata requests (protects against SSRF)
@@ -56,7 +58,13 @@ resource "aws_instance" "server" {
 
 }
 
-# Affiche l'IP publique après création
-output "public_ip" {
-  value = aws_instance.server.public_ip
+# Affiche les IP publiques après création
+output "public_ips" {
+  description = "Public IPs of the servers"
+  value       = aws_instance.server[*].public_ip
+}
+
+output "ssh_commands" {
+  description = "Ready-to-use SSH commands"
+  value       = [for ip in aws_instance.server[*].public_ip : "ssh -i ${abspath(path.module)}/${var.project_name}-key.pem ubuntu@${ip}"]
 }

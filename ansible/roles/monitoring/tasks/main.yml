@@ -1,0 +1,25 @@
+---
+# Prometheus, Blackbox exporter and Grafana configuration
+- name: Copy prometheus.yml to server
+  copy:
+    src: "{{ docker_src_dir }}/prometheus.yml"
+    dest: "{{ deploy_home }}/prometheus.yml"
+  notify: Restart prometheus
+
+- name: Copy blackbox targets to server
+  copy:
+    src: "{{ docker_src_dir }}/blackbox-targets.yml"
+    dest: "{{ deploy_home }}/blackbox-targets.yml"
+  notify: Restart prometheus
+
+- name: Copy blackbox.yml to server
+  copy:
+    src: "{{ docker_src_dir }}/blackbox.yml"
+    dest: "{{ deploy_home }}/blackbox.yml"
+  notify: Restart blackbox
+
+- name: Copy grafana folder
+  copy:
+    src: "{{ docker_src_dir }}/grafana/"
+    dest: "{{ deploy_home }}/grafana/"
+  notify: Restart grafana
