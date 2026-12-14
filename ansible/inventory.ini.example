@@ -1,2 +1,15 @@
+# Example inventory. Copy it to inventory.ini and replace the IPs.
+# When using Terraform, inventory.ini is generated automatically.
 [web]
-YOUR_EC2_PUBLIC_IP ansible_user=ubuntu ansible_ssh_private_key_file=../terraform/devsecops-key.pem
+YOUR_EC2_PUBLIC_IP
+# ANOTHER_EC2_PUBLIC_IP
+
+# SSH connection settings shared by every server of the group
+# - ansible_user: default user on AWS Ubuntu images
+# - ansible_ssh_private_key_file: key written by Terraform (never committed)
+# - StrictHostKeyChecking=accept-new: trust new servers automatically,
+#   but still refuse a known server whose key has changed
+[web:vars]
+ansible_user=ubuntu
+ansible_ssh_private_key_file=../terraform/devsecops-key.pem
+ansible_ssh_common_args='-o StrictHostKeyChecking=accept-new'

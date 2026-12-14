@@ -1,0 +1,10 @@
+---
+# Self-signed certificate for HTTPS, generated only once (creates:)
+- name: Generate self-signed TLS certificate
+  command: >
+    openssl req -x509 -nodes -days 365 -newkey rsa:2048
+    -keyout {{ deploy_home }}/nginx.key
+    -out {{ deploy_home }}/nginx.crt
+    -subj "/CN={{ ansible_host }}"
+  args:
+    creates: "{{ deploy_home }}/nginx.crt"
