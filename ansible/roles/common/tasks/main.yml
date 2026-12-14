@@ -1,0 +1,23 @@
+---
+# Create a dedicated deploy user instead of using the default ubuntu account
+- name: Create deploy user
+  user:
+    name: "{{ deploy_user }}"
+    groups: sudo
+    append: yes
+    shell: /bin/bash
+
+# Let us SSH directly as deploy with the same key as ubuntu (the AWS key pair)
+- name: Read ubuntu's authorized SSH keys
+  slurp:
+    src: /home/ubuntu/.ssh/authorized_keys
+  register: ubuntu_authorized_keys
+
+- name: Authorize the same SSH keys for deploy
+  ansible.posix.authorized_key:
+    user: "{{ deploy_user }}"
+    key: "{{ ubuntu_authorized_keys.content | b64decode }}"
+
+- name: Update apt cache
+  apt:
+    update_cache: yes

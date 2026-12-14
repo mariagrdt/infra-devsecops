@@ -1,140 +1,21 @@
+---
 - name: Configure devsecops server
   hosts: web
   become: yes
+  gather_facts: false   # don't collect facts yet: the machine may still be booting
 
+  pre_tasks:
+    - name: Wait until the server is reachable over SSH
+      ansible.builtin.wait_for_connection:
+        timeout: 300 # seconds
 
-   # --- 1. Users ---
-  # Create a dedicated deploy user instead of using the default ubuntu account
+    - name: Collect facts now that the server is ready
+      ansible.builtin.setup:
 
-  tasks:
-  - name: Create deploy user
-    user:
-      name: deploy
-      groups: sudo
-      append: yes
-  
-  - name: Update apt cache
-    apt:
-      update_cache: yes
-
- # --- 2. Docker ---
-  # Install Docker and let deploy run it without sudo
-  
-  - name: Install Docker and Docker Compose
-    apt:
-      name:
-        - docker.io
-        - docker-compose-v2
-      state: present
-  
-  - name: Add deploy user to docker group
-    user:
-      name: deploy
-      groups: docker
-      append: yes
-
-  # --- 3. Firewall (UFW) ---
-  # Allow SSH/HTTP/HTTPS before enabling UFW, or we lock ourselves out
-
-  - name: Install UFW
-    apt: 
-      name: ufw
-      state: present
-  
-  
-  - name: Allow SSH through UFW
-    community.general.ufw:
-      rule: allow
-      port: "22"
-      proto: tcp
-  
-  - name: Allow HTTP through UFW
-    community.general.ufw:
-      rule: allow
-      port: "80"
-      proto: tcp
-  
-  - name: Allow HTTPS through UFW
-    community.general.ufw:
-      rule: allow
-      port: "443"
-      proto: tcp
-
-
-  - name: Enable UFW
-    community.general.ufw:
-      state: enabled
-
-# --- 4. TLS certificate ---
-  # Self-signed certificate for HTTPS, generated only once (creates:)
-  
-  - name: Generate self-signed TLS certificate
-    command: >
-      openssl req -x509 -nodes -days 365 -newkey rsa:2048
-      -keyout /home/deploy/nginx.key
-      -out /home/deploy/nginx.crt
-      -subj "/CN={{ ansible_host }}"
-    args:
-      creates: /home/deploy/nginx.crt
-
-  - name: Copy docker-compose.yml to server
-    copy:
-      src: ../docker/docker-compose.yml
-      dest: /home/deploy/docker-compose.yml
-  
-  - name: Copy prometheus.yml to server
-    copy:
-      src: ../docker/prometheus.yml
-      dest: /home/deploy/prometheus.yml
-    notify: Restart prometheus
-
-  - name:  Copy blackbox targets to server
-    copy:
-      src: ../docker/blackbox-targets.yml
-      dest: /home/deploy/blackbox-targets.yml
-    notify: Restart prometheus
-  
-  - name: Copy blackbox.yml to server
-    copy:
-      src: ../docker/blackbox.yml
-      dest: /home/deploy/blackbox.yml
-    notify: Restart blackbox
-  
-  - name: Copy grafana folder
-    copy:
-      src: ../docker/grafana/
-      dest: /home/deploy/grafana/
-    notify: Restart grafana
-  
-
- # --- 5. Nginx deployment ---
-  # Copy the config files, then start the containers
-  
-  - name: Copy nginx to server
-    copy: 
-      src: ../docker/nginx.conf
-      dest: /home/deploy/nginx.conf
-  
-  - name: Copy .env to server
-    copy:
-      src: ../docker/.env
-      dest: /home/deploy/.env
-      mode: "0600"
-  
-  - name: Copy nginx image build folder to server
-    copy:
-      src: ../docker/nginx/
-      dest: /home/deploy/nginx/
-
-  - name: Start Nginx with Docker Compose
-    command: docker compose -f /home/deploy/docker-compose.yml up -d --build
-
-  handlers: 
-  - name: Restart prometheus
-    command: docker compose -f /home/deploy/docker-compose.yml restart prometheus
-
-  - name: Restart blackbox
-    command: docker compose -f /home/deploy/docker-compose.yml restart blackbox-exporter
-  
-  - name: Restart grafana
-    command: docker compose -f /home/deploy/docker-compose.yml restart grafana
+  roles:
+    - common      # 1. deploy user + apt cache
+    - docker      # 2. Docker + Compose, deploy in docker group
+    - firewall    # 3. UFW (SSH/HTTP/HTTPS)
+    - tls         # 4. Self-signed certificate
+    - monitoring  # 5. Prometheus, Blackbox, Grafana config
+    - app         # 6. Nginx config + docker compose up

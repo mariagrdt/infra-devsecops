@@ -20,3 +20,14 @@ variable "my_ip" {
   description = "Operator's public IP (CIDR format) allowed to SSH into the instance"
   type        = string
 }
+
+variable "instance_count" {
+  description = "Number of EC2 instances to launch (all configured by Ansible)"
+  type        = number
+  default     = 1
+
+  validation {
+    condition     = var.instance_count >= 1 && var.instance_count <= 3
+    error_message = "instance_count must be between 1 and 5."
+  }
+}

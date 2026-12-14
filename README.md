@@ -15,10 +15,11 @@ docker/      containers: nginx (own image), prometheus, grafana, node-exporter, 
 | `terraform/vpc.tf` | VPC `10.0.0.0/16`, public subnet `10.0.1.0/24`, internet gateway, route table |
 | `terraform/security_group.tf` | SSH only from my IP, HTTP and HTTPS from anywhere |
 | `terraform/ssh_key.tf` | Generates an RSA key, uploads the public part to AWS, saves the private part as `devsecops-key.pem` |
-| `terraform/main.tf` | The EC2 instance (Ubuntu 22.04, t3.micro) and the public IP output |
+| `terraform/main.tf` | The EC2 instances (Ubuntu 22.04, t3.micro; how many is set by `instance_count`, default 1) and the `public_ips` output |
 | `terraform/ansible_inventory.tf` | Writes `ansible/inventory.ini` with the instance IP after each apply |
 | `terraform/variables.tf` | `region`, `instance_type`, `project_name`, `my_ip` |
-| `ansible/playbook.yml` | Creates the `deploy` user, installs Docker, sets up UFW, generates the TLS certificate, starts the containers |
+| `ansible/playbook.yml` | Applies the roles in order: `common` (deploy user), `docker`, `firewall` (UFW), `tls` (self-signed certificate), `monitoring` (Prometheus, Blackbox, Grafana config), `app` (Nginx config, starts the containers) |
+| `ansible/roles/` | One folder per role; shared variables are in `ansible/group_vars/all.yml` |
 | `docker/docker-compose.yml` | Service definitions and volume mounts |
 | `docker/nginx/Dockerfile` | Own Nginx image: official image, unused modules removed, latest Alpine patches (`apk upgrade --ignore nginx`) |
 | `docker/nginx.conf` | Redirects port 80 to 443, serves HTTPS, proxies `/grafana/` to Grafana |
