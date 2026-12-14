@@ -29,15 +29,15 @@ jobs:
       - name: Terraform validate
         working-directory: terraform
         run: terraform validate
-    
+
       - name: Trivy IaC scan
         uses: aquasecurity/trivy-action@v0.36.0
-        with: 
+        with:
            scan-type: config
            scan-ref: terraform
            severity: HIGH,CRITICAL
            exit-code: '1'
-      
+
 
       - name: Trivy Secret Scan
         uses: aquasecurity/trivy-action@v0.36.0
@@ -55,11 +55,11 @@ jobs:
       matrix:
         image:
           - prom/prometheus:v3.16.0
-          - grafana/grafana:13.3.2
+          - grafana/grafana:13.4.0
           - prom/node-exporter:v1.13.1
           - prom/blackbox-exporter:v0.29.1
     steps:
-      - uses: actions/checkout@v4         
+      - uses: actions/checkout@v4
       - name: Trivy image scan
         uses: aquasecurity/trivy-action@v0.36.0
         with:
@@ -69,13 +69,13 @@ jobs:
           ignore-unfixed: true
           exit-code: '1'
           trivyignores: '.trivyignore'
-  
+
   nginx-image-scan:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Build my nginx image
-        run: docker build -t lab-nginx:ci docker/nginx 
+        run: docker build -t lab-nginx:ci docker/nginx
       - name: Trivy scan of my nginx image
         uses: aquasecurity/trivy-action@v0.36.0
         with:
