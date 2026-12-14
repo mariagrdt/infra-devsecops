@@ -1,9 +1,9 @@
 services:
-  
+
   nginx:
     build: ./nginx
     image: lab-nginx
-    
+
     ports:
       - "80:80"
       - "443:443"
@@ -12,7 +12,7 @@ services:
       - /home/deploy/nginx.crt:/etc/nginx/certs/nginx.crt
       - /home/deploy/nginx.key:/etc/nginx/certs/nginx.key
     restart: unless-stopped
-  
+
 
   prometheus:
       image: prom/prometheus:v3.16.0
@@ -25,7 +25,7 @@ services:
 
 
   grafana:
-    image: grafana/grafana:13.3.2
+    image: grafana/grafana:13.4.0
     volumes:
       - /home/deploy/grafana/provisioning:/etc/grafana/provisioning:ro
     environment:
@@ -46,7 +46,7 @@ services:
       - '--path.sysfs=/host/sys'
       - '--path.rootfs=/rootfs'
     restart: unless-stopped
-  
+
 
   blackbox-exporter:
     image: prom/blackbox-exporter:v0.29.1

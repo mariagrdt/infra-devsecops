@@ -1,0 +1,6 @@
+---
+# Shared variables for every role
+deploy_user: deploy
+deploy_home: "/home/{{ deploy_user }}"
+docker_src_dir: "{{ playbook_dir }}/../docker"
+compose_file: "{{ deploy_home }}/docker-compose.yml"

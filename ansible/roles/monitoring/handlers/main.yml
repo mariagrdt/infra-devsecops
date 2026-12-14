@@ -1,0 +1,9 @@
+---
+- name: Restart prometheus
+  command: docker compose -f {{ compose_file }} restart prometheus
+
+- name: Restart blackbox
+  command: docker compose -f {{ compose_file }} restart blackbox-exporter
+
+- name: Restart grafana
+  command: docker compose -f {{ compose_file }} restart grafana
