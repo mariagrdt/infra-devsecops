@@ -1,53 +1,51 @@
-# --- golang.org/x/net in prom/prometheus:v3.16.0 (bin/prometheus, bin/promtool) ---
-# What:   vulnerable Go network library (v0.61.0) compiled inside the Prometheus binaries.
-# Here:   Prometheus is only reachable locally (127.0.0.1:9090), not exposed to the internet.
-# Fix:    x/net 0.62.0 exists, but Prometheus has not rebuilt with it yet.
-#         Cannot be fixed on my side (compiled in the binary). Already on the latest stable version.
-# Remove: when a Prometheus release includes x/net >= 0.62.0.
-CVE-2026-78661 exp:2026-12-15
+# Temporary exceptions for vulnerabilities that have a fix upstream but are not yet in the
+# official images. Every image is already on its latest stable version (checked 2026-12-28).
+# Each block says what the issue is, why it does not apply here, and when to remove it.
 
-# --- golang.org/x/net and Go stdlib in grafana/grafana:13.3.2 (mysql/tempo plugins) ---
-# What:   vulnerable Go libraries compiled inside the bundled mysql and tempo datasource plugins.
-# Here:   I do not use the mysql or tempo datasources (only Prometheus). Grafana is behind Nginx.
-# Fix:    fixed upstream, but Grafana has not rebuilt these plugins yet.
-#         Cannot be fixed on my side (compiled in the binaries). Already on the latest stable version.
-# Remove: when a Grafana release ships rebuilt plugins.
-CVE-2026-78669 exp:2026-12-15
-CVE-2026-111943 exp:2026-12-15
-CVE-2026-78667 exp:2026-12-15
-CVE-2026-97031 exp:2026-12-15
+# --- Go stdlib and golang.org/x/net in every Go image ---
+# Where:  prom/prometheus:v3.17.0, prom/node-exporter:v1.13.1, prom/blackbox-exporter:v0.30.0,
+#         grafana/grafana:13.4.1 (bundled datasource plugins).
+# What:   denial of service (CPU or memory) through crafted input: long Unicode hostnames (97044),
+#         Content-Type / Content-Disposition headers (97048, 97049), JSON decoding errors (97050);
+#         an HTTPS proxy could read requests sent over plain HTTP through it (97053).
+# Here:   Prometheus, node-exporter and blackbox-exporter are not exposed to the internet.
+#         Grafana is only reached through Nginx, behind a login. No service uses an https:// proxy.
+# Fix:    Go 1.27.5 and x/net 0.64.0 exist, but no release of these images is built with them yet.
+#         Cannot be fixed on my side (compiled in the binaries).
+# Remove: when new releases are built with Go >= 1.27.5 and x/net >= 0.64.0.
+CVE-2026-97044 exp:2027-01-11
+CVE-2026-97048 exp:2027-01-11
+CVE-2026-97049 exp:2027-01-11
+CVE-2026-97050 exp:2027-01-11
+CVE-2026-97053 exp:2027-01-11
 
-# --- github.com/grafana/tempo in grafana/grafana:13.3.2 (tempo plugin) ---
+# --- github.com/grafana/tempo in grafana/grafana:13.4.1 (tempo plugin) ---
 # What:   vulnerable Tempo library compiled inside the bundled tempo datasource plugin.
 # Here:   I do not use the tempo datasource (only Prometheus).
-# Fix:    Tempo 2.8.4 / 2.9.2 / 2.10.2+ exist, but not yet in this plugin build.
-#         Cannot be fixed on my side (compiled in the binary). Already on the latest stable version.
+# Fix:    Tempo 2.8.4 / 2.9.2 / 2.10.3 exist, but not yet in this plugin build.
+#         Cannot be fixed on my side (compiled in the binary).
 # Remove: when a Grafana release ships the rebuilt plugin.
-CVE-2026-21728 exp:2026-12-15
-CVE-2026-28377 exp:2026-12-15
+CVE-2026-21728 exp:2027-01-11
+CVE-2026-28377 exp:2027-01-11
 
-# --- busybox (Alpine base layer of grafana/grafana:13.3.2) ---
-# What:   information disclosure in busybox's built-in mini web server (httpd).
-# Here:   not exploitable, busybox httpd is never started (Grafana and Nginx serve the web).
-# Fix:    busybox 1.37.0-r32 exists in Alpine, but the official Grafana image is not rebuilt yet.
+# --- busybox (Alpine base layer of grafana/grafana:13.4.1) ---
+# What:   information disclosure in the built-in mini web server httpd (140044);
+#         heap overflow in wget when resuming an FTP download (124747);
+#         denial of service in the ash shell with crafted input (38754).
+# Here:   not exploitable: busybox httpd is never started, the container never downloads
+#         over FTP, and no untrusted input is passed to a shell.
+# Fix:    busybox 1.37.0-r35 exists in Alpine, but the official Grafana image is not rebuilt yet.
 #         My own nginx image already ships the fixed version.
 # Remove: when a rebuilt Grafana image is published.
-CVE-2026-140044 exp:2026-12-16
+CVE-2026-140044 exp:2027-01-11
+CVE-2026-124747 exp:2027-01-11
+CVE-2026-38754 exp:2027-01-11
 
-# --- openssl (Alpine base layer of grafana/grafana:13.3.2) ---
+# --- openssl (Alpine base layer of grafana/grafana:13.4.1) ---
 # What:   two denial-of-service bugs in QUIC (HTTP/3): memory overload and memory leak.
 # Here:   not exploitable, none of my services enable QUIC / HTTP/3.
 # Fix:    openssl 3.5.10-r0 exists in Alpine, but the official Grafana image is not rebuilt yet.
 #         My own nginx image already ships the fixed version.
 # Remove: when a rebuilt Grafana image is published.
-CVE-2026-107494 exp:2026-12-16
-CVE-2026-124709 exp:2026-12-16
-
-# --- openfga (Go library compiled inside the grafana binary) ---
-# What:   permission bypass in some cases (timeouts, cached queries).
-# Here:   low risk, single admin account, Grafana only reachable behind Nginx, temporary lab.
-# Fix:    openfga 1.23.0 exists, but Grafana has not rebuilt its binary with it.
-#         Cannot be fixed on my side (compiled in the binary, not an Alpine package).
-#         Already on the latest stable Grafana version.
-# Remove: upgrade Grafana as soon as a release includes openfga >= 1.23.0.
-CVE-2026-137181 exp:2026-12-16
+CVE-2026-107494 exp:2027-01-11
+CVE-2026-124709 exp:2027-01-11

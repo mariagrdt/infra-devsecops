@@ -15,7 +15,7 @@ services:
 
 
   prometheus:
-      image: prom/prometheus:v3.16.0
+      image: prom/prometheus:v3.17.0
       volumes:
         - /home/deploy/prometheus.yml:/etc/prometheus/prometheus.yml
         - /home/deploy/blackbox-targets.yml:/etc/prometheus/blackbox-targets.yml:ro
@@ -25,7 +25,7 @@ services:
 
 
   grafana:
-    image: grafana/grafana:13.4.0
+    image: grafana/grafana:13.4.1
     volumes:
       - /home/deploy/grafana/provisioning:/etc/grafana/provisioning:ro
     environment:
@@ -49,6 +49,6 @@ services:
 
 
   blackbox-exporter:
-    image: prom/blackbox-exporter:v0.29.1
+    image: prom/blackbox-exporter:v0.30.0
     volumes:
       - /home/deploy/blackbox.yml:/etc/blackbox_exporter/config.yml:ro

@@ -54,10 +54,10 @@ jobs:
       fail-fast: false
       matrix:
         image:
-          - prom/prometheus:v3.16.0
-          - grafana/grafana:13.4.0
+          - prom/prometheus:v3.17.0
+          - grafana/grafana:13.4.1
           - prom/node-exporter:v1.13.1
-          - prom/blackbox-exporter:v0.29.1
+          - prom/blackbox-exporter:v0.30.0
     steps:
       - uses: actions/checkout@v4
       - name: Trivy image scan
